@@ -8,7 +8,9 @@ import './globals.css'
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
   variable: '--font-jakarta',
-  display: 'swap'
+  display: 'swap',
+  weight: ['400', '600', '700', '800'],
+  preload: true
 })
 
 export const metadata: Metadata = {

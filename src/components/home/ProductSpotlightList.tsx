@@ -136,6 +136,8 @@ function SpotlightRow({
               height={600}
               className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-110"
               sizes="(max-width: 1024px) 100vw, 50vw"
+              loading={index === 0 ? undefined : 'lazy'}
+              priority={index === 0}
             />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-900/30 via-transparent to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-80" />
           </>
@@ -194,24 +196,23 @@ export default function ProductSpotlightList({ products }: ProductSpotlightListP
     const root = sectionRef.current
     if (!root) return
 
-    const observers: IntersectionObserver[] = []
-
-    root.querySelectorAll('[data-spotlight-index]').forEach((row) => {
-      const index = Number(row.getAttribute('data-spotlight-index'))
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return
+          const index = Number(entry.target.getAttribute('data-spotlight-index'))
+          if (!Number.isNaN(index)) {
             setVisibleRows((prev) => new Set(prev).add(index))
-            observer.disconnect()
+            observer.unobserve(entry.target)
           }
-        },
-        { threshold: 0.15 }
-      )
-      observer.observe(row)
-      observers.push(observer)
-    })
+        })
+      },
+      { threshold: 0.15, rootMargin: '50px' }
+    )
 
-    return () => observers.forEach((o) => o.disconnect())
+    root.querySelectorAll('[data-spotlight-index]').forEach((row) => observer.observe(row))
+
+    return () => observer.disconnect()
   }, [products.length])
 
   if (products.length === 0) return null
