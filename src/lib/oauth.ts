@@ -14,13 +14,27 @@ export async function fetchOAuthStatus(): Promise<{
   google: boolean
   github: boolean
   dbReady: boolean
+  dbConnected: boolean
+  migrationReady: boolean
+  reason: 'connection' | 'migration' | 'unknown' | null
+  detail: string | null
 }> {
+  const fallback: Awaited<ReturnType<typeof fetchOAuthStatus>> = {
+    google: false,
+    github: false,
+    dbReady: false,
+    dbConnected: false,
+    migrationReady: false,
+    reason: null,
+    detail: null
+  }
+
   try {
     const res = await fetch(`${API_URL}/auth/oauth/status`, { cache: 'no-store' })
-    if (!res.ok) return { google: false, github: false, dbReady: false }
+    if (!res.ok) return fallback
     const json = await res.json()
-    return json.data ?? { google: false, github: false, dbReady: false }
+    return json.data ?? fallback
   } catch {
-    return { google: false, github: false, dbReady: false }
+    return { ...fallback, reason: 'connection' as const }
   }
 }
